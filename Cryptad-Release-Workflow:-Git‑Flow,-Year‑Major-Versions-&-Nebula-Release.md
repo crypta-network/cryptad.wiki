@@ -98,10 +98,6 @@ A `release` branch is cut from `develop` to begin stabilizing a new version. No 
 
 ##### 3.1 Release types: Year‑Rollover, Minor & Patch
 
-All release types use a branch named `release/${version}`, created from `develop`. Despite differences in naming or cadence, they follow the same process:
-
-- No new features after branch creation. Only bug fixes, docs, version bump, packaging, etc.
-
 ###### 3.1.1. Year-Rollover Release (New Major Version)
 ```bash
 git checkout develop && git pull
