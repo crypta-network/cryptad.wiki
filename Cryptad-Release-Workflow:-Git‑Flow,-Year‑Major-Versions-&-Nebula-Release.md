@@ -26,8 +26,6 @@ If you are new to Git Flow, skim Atlassian’s visual guide for a quick primer
   - `251.0.0` → first major release of 2025
   - `252.0.0` → second major release of 2025
 
-The computed value is exposed to the build as the extra property `` via the `settings.gradle.kts` logic shown in the project root.
-
 ---
 
 ## Using the Git Flow Branching Model with Native Git & GitHub PRs
@@ -54,6 +52,15 @@ Every change is merged through a GitHub **Pull Request**. All PRs must:
 ---
 
 ### B. Workflow Scenarios
+
+In the command snippets below, you will see placeholders such as `${yearMajor}`, `${currentMajor}`, `${currentMinor}`, `${patch}`, `${version}`, and `${newYearSuffix}`. These are **not** shell variables unless you explicitly set them. Their purposes are:
+
+- \``yearMajor`\` – three‑digit YYI major code for the next release (e.g., `251`).
+- \``currentMajor`\` – major component of the version currently on `main`.
+- \``currentMinor`\` – minor component on the branch you are patching or releasing.
+- \``patch`\` – patch component that you increment for a hotfix.
+- \``version`\` – full SemVer string (`<major>.<minor>.<patch>`).
+- \``newYearSuffix`\` – last two digits of the new calendar year (used when starting the first release after January 1st). Replace these placeholders manually—or by exporting them as environment variables—before running the commands.
 
 #### 1. Feature Development
 
