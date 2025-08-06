@@ -1,6 +1,6 @@
 ## Introduction to Git Flow
 
-**Git Flow** is a branching strategy introduced by Vincent Driessen that structures development around two permanent branches—`main` (in our repo. If your repo still uses `master`, substitute it wherever you see `main`.) and `develop`—along with short-lived supporting branches for features, releases, hotfixes, and bugfixes. Its primary objectives are to maintain stability in production code, support parallel feature development, and clearly define release milestones.
+**Git Flow** is a branching strategy introduced by Vincent Driessen that structures development around two permanent branches—`main` and `develop`—along with short-lived supporting branches for features, releases, and hotfixes. Its primary objectives are to maintain stability in production code, support parallel feature development, and clearly define release milestones.
 
 > **Why We Use It**
 >
@@ -15,8 +15,8 @@ If you're unfamiliar with Git Flow, we recommend reviewing Atlassian’s [visual
 ## Versioning Recap (YYI+SemVer)
 
 - `MAJOR (YYI)` — calendar encoded: `25`(year)`1`(first major) → `251`
-- `MINOR` — auto‑bumped whenever `develop` is merged to a **release** branch
-- `PATCH` — hot‑fixes and cherry‑picked bug‑fixes; `x` in **release** branch name marks the whole patch line
+- `MINOR` — incremented for each new **release branch** cut from `develop`.
+- `PATCH` — represents hotfixes or bug-fixes applied to a `release` branch; `x` in the branch name is a placeholder for the entire patch series.
 
 Examples:
 
@@ -47,8 +47,6 @@ All changes are merged via GitHub Pull Requests. Each PR must:
 1. Pass CI (build, test, lint).
 2. Receive at least one approval.
 
-For **release** branches, the patch segment should be replaced by x. Major and minor segments must always be numeric (e.g. release/251.3.x).
-
 Merge policy:
 - **feature/** and **bugfix/** → squash-merge into `develop` for a linear history.
 - **release/** and **hotfix/** → **regular** merge into `main`; then back-merge `main` → `develop`. This keeps the merge commit needed for the twin-merge step in Git-flow.
@@ -56,15 +54,6 @@ Merge policy:
 ---
 
 ### B. Workflow Scenarios
-
-In the examples below, placeholders like `${yearMajor}`, `${version}`, and `${patch}` are **not** shell variables unless explicitly set. Use them symbolically or set them as environment variables.
-
-- `yearMajor`: The YYI major version (e.g., `251`)
-- `version`: Full SemVer string (`<major>.<minor>.<patch>`)
-- `currentMajor`: major component of the version currently on main
-- `currentMinor`: minor component on the branch you are patching or releasing
-- `patch`: Patch version to increment
-- `newYearSuffix`: Last two digits of the year for new major series
 
 #### 1. Feature Development
 ```bash
@@ -100,15 +89,19 @@ A `release` branch is cut from `develop` to begin stabilizing a new version. No 
 
 **a. Year-Rollover Release (New Major Version)**
 ```bash
-git checkout develop && git pull
-git checkout -b release/${newYearSuffix}1.0.x # e.g. release/261.0.x
+newYearMajor="261" # e.g., for the first major release of 2026
 
+git checkout develop && git pull
+git checkout -b release/${newYearMajor}.0.x
 ```
 
 **b. Minor Release**
 ```bash
+currentMajor="251"
+currentMinor="3" # The last minor was 3, the new one will be 4
+
 git checkout develop && git pull
-git checkout -b release/${currentMajor}.$((currentMinor+1)).x # if current version is 251.3.1, create a new branch release/251.4.x
+git checkout -b release/${currentMajor}.$((currentMinor+1)).x
 ```
 
 ##### 3.2. Working on the Release Branch
@@ -142,7 +135,7 @@ This process applies to **all** release types (minor, patch, etc.).
 4.  **Back-merge `main` into `develop`**. This is a critical step.
     ```bash
     git checkout develop && git pull
-    git merge main # No-ff merge to bring the exact production state into develop
+    git merge main # No-Fast-Forward merge to bring the exact production state into develop
     git push
     ```
 5.  **Delete the release branch** via the GitHub UI or locally.
@@ -165,12 +158,12 @@ Hotfixes are for critical bugs in `main` and are branched directly from `main`.
     ```bash
     # ... fix the bug ...
     git commit -m "fix: resolve critical security vulnerability"
-    ```3.  **Finalize and tag the version**.
+    ```
+3.  **Finalize and tag the version**.
     ```bash
     # On the hotfix/251.4.1 branch
     ./gradlew final # This should update version files and create tag v251.4.1
     ```
-    **[FIX]** Corrected the confusing comment about being on a `release` branch.
 4.  **Open a PR from `hotfix/251.4.1` into `main`**.
 5.  **Merge into `main`** using a **regular merge commit**.
 6.  **Back-merge `main` into `develop`** to ensure the fix is incorporated into ongoing development.
@@ -179,5 +172,4 @@ Hotfixes are for critical bugs in `main` and are branched directly from `main`.
     git merge main
     git push
     ```
-    **[FIX]** Clarified that `main` must be merged into `develop`.
 7.  Delete the `hotfix` branch.
