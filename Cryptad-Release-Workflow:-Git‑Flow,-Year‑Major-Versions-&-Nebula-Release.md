@@ -94,113 +94,93 @@ git push -u origin bugfix/null-pointer-guard
 
 #### 3. Release Workflow
 
+##### 3.1 Creating a Release Branch
+
 A `release` branch is cut from `develop` to begin stabilizing a new version. No new features should be added to this branch.
 
-##### 3.1 Release types: Year‑Rollover, Minor & Patch
-
-###### 3.1.1. Year-Rollover Release (New Major Version)
+**a. Year-Rollover Release (New Major Version)**
 ```bash
 git checkout develop && git pull
-git checkout -b release/${newYearSuffix}1.0.x
+git checkout -b release/${newYearSuffix}1.0.x # e.g. release/261.0.x
 
-# After all release branch tasks done
-# On release/261.0.x
-./gradlew final # emits 261.0.0. Tag is created automatically
-./gradlew final -Prelease.scope=patch   # later emits 261.0.1, etc.
 ```
-And then PR to `main` titled `release: ${newYearSuffix}1.0.x`
 
-###### 3.1.2. Minor Releases
+**b. Minor Release**
 ```bash
 git checkout develop && git pull
-git checkout -b release/${currentMajor}.$((currentMinor+1)).x
-
-# After all release branch tasks done
-# On release/251.4.x
-./gradlew final # emits 251.4.0. Tag is created automatically
-./gradlew final -Prelease.scope=patch   # later emits 251.4.1, etc.
+git checkout -b release/${currentMajor}.$((currentMinor+1)).x # if current version is 251.3.1, create a new branch release/251.4.x
 ```
-And then PR to `main` titled `release: ${currentMajor}.$((currentMinor+1)).x`
 
-> **Tip:** To limit the scope of a minor release, use feature flags or cherry-pick specific commits. You can freeze the release branch while continuing other work on `develop`.
+##### 3.2. Working on the Release Branch
 
-###### 3.1.3. Patch Releases
+Any last-minute fixes or documentation updates for the release happen here.
 
-**a. Hotfix-style Patch (urgent):**
-```bash
-git checkout main && git pull
-git checkout -b hotfix/${currentMajor}.${currentMinor}.$((patch+1))
+1.  **Create a fix branch** from the `release` branch:
+    ```bash
+    git checkout release/251.4.x && git pull
+    git checkout -b bugfix/251.4-doc-typo
+    ```
+2.  Commit your changes (`fix: ...`, `docs: ...`).
+3.  Open a PR for `bugfix/251.4-doc-typo` to be merged into `release/251.4.x`.
+4.  After merging, **cherry-pick the fix** into `develop` to ensure it's not lost.
 
-# ... fix ...
+##### 3.3. Finalizing a Release (Tagging and Merging)
 
-# On release/251.4.x
-./gradlew final -Prelease.scope=patch # emits 251.4.1, etc.
-```
-And then PR to `main` titled `hotfix: ${version}`
+This process applies to **all** release types (minor, patch, etc.).
 
-**b. From a Release Branch (non-urgent):**
-```bash
-git checkout release/${currentMajor}.${currentMinor}.x && git pull
-git checkout -b bugfix/patch-${patch+1}
+1.  **Finalize the version and tag it.** On the `release` branch, run the finalization script.
+    ```bash
+    # On branch release/251.4.x
+    # For the first release on this line (e.g., 251.4.0)
+    ./gradlew final -Prelease.scope=minor # Emits tag v251.4.0
 
-# ... fix ...
-
-git push -u origin bugfix/patch-${patch+1}
-# PR → release branch
-# On release/251.4.x
-./gradlew final -Prelease.scope=patch # emits 251.4.1, etc.
-```
-After tagging, merge into `elease/${currentMajor}.${currentMinor}.x` branch. The release branch is later merged to `main`.
-
-##### 3.2 Release Branch Tasks (bugfixes, docs & other prep)
-
-Once you’ve cut `release/${version}` from `develop`, all final stabilization work happens here:
-
-1. **Last-minute bugfixes**  
-   - If you find any issues specific to this upcoming release, branch off the release:  
-     ```bash
-     git checkout release/${version}
-     git checkout -b bugfix/${version}-<short-desc>
-     ```  
-   - Commit with `fix: …`, push, and open a PR *into* `release/${version}`.  
-   - After merge, cherry-pick the fix back into `develop` (or `main` for urgent hotfixes).
-
-2. **Documentation generation & updates**  
-   - Generate or update release docs (Javadoc, CLI help, markdown changelogs, etc.) directly on the release branch:  
-     ```bash
-     ./gradlew generateDocumentation
-     git add docs/ CHANGELOG.md
-     git commit -m "docs: update API docs and changelog for ${version}"
-     ```  
-   - Open a PR to `release/${version}` titled `docs: …`.
-
-3. **Other release-prep tasks**  
-   - Any version bump overrides, packaging tweaks or gating scripts (e.g. security scans, translation imports) should be done here.  
-   - Commit under a descriptive prefix (`chore:`, `build:`) and open the PR against `release/${version}`.
-
-4. **Final merge back**  
-   - Once all release branch PRs are green, merge `release/${version}` into `main` (no squash).  
-   - Tag the release, then back-merge `main` → `develop` so ongoing work picks up any fixes or docs.  
-
-##### 3.3 Final merge & tagging
-
-- After all release branch PRs are approved and checks pass, merge `release/${version}` into `main` (do *not squash*)  
-- Create the release tag (e.g. `v${version}`) if necessary
-- Merge `release/${version}` back into `develop` so that post‑release changes propagate forward
-
-- Finally, delete the `release/${version}` branch once it’s merged and tagged.
+    # For a subsequent patch on this line (e.g., 251.4.1)
+    ./gradlew final -Prelease.scope=patch # Emits tag v251.4.1
+    ```
+2.  **Open a PR from `release/251.4.x` into `main`**. The title should be `release: Version 251.4.0`.
+3.  **Merge into `main`**. After approval and passing CI, merge it using a **regular merge commit (do NOT squash)**.
+4.  **Back-merge `main` into `develop`**. This is a critical step.
+    ```bash
+    git checkout develop && git pull
+    git merge main # No-ff merge to bring the exact production state into develop
+    git push
+    ```
+5.  **Delete the release branch** via the GitHub UI or locally.
 
 ---
 
-#### 4. Hotfixes (on `main`)
-```bash
-git checkout main && git pull
-git checkout -b hotfix/${version}
-# ... fix ...
-./gradlew final
-```
-1. PR to `main` titled `hotfix: ${version}`
-2. After merge, back-merge `main` into `develop`
+#### 4. Hotfixes (Urgent Production Fixes)
+
+Hotfixes are for critical bugs in `main` and are branched directly from `main`.
+
+1.  **Create the `hotfix` branch from `main`**.
+    ```bash
+    # Variable for clarity
+    version="251.4.1" # The version you are fixing and releasing
+
+    git checkout main && git pull
+    git checkout -b hotfix/${version}
+    ```
+2.  **Commit the fix**.
+    ```bash
+    # ... fix the bug ...
+    git commit -m "fix: resolve critical security vulnerability"
+    ```3.  **Finalize and tag the version**.
+    ```bash
+    # On the hotfix/251.4.1 branch
+    ./gradlew final # This should update version files and create tag v251.4.1
+    ```
+    **[FIX]** Corrected the confusing comment about being on a `release` branch.
+4.  **Open a PR from `hotfix/251.4.1` into `main`**.
+5.  **Merge into `main`** using a **regular merge commit**.
+6.  **Back-merge `main` into `develop`** to ensure the fix is incorporated into ongoing development.
+    ```bash
+    git checkout develop && git pull
+    git merge main
+    git push
+    ```
+    **[FIX]** Clarified that `main` must be merged into `develop`.
+7.  Delete the `hotfix` branch.
 
 ---
 
