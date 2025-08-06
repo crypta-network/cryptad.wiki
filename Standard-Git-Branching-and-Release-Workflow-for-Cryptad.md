@@ -18,11 +18,13 @@ If you're unfamiliar with Git Flow, we recommend reviewing Atlassian’s [visual
 - `MINOR` — incremented for each new **release branch** cut from `develop`.
 - `PATCH` — represents hotfixes or bug-fixes applied to a `release` branch; `x` in the branch name is a placeholder for the entire patch series.
 
+There shouldn't be any patch version for MINOR=0 versions. For example, `251.0.1` should never exists. The next version of `251.0.0` should always be `251.1.0`.
+
 Examples:
 
 | Scenario            | Branch            | GA Tag(s) Emitted       |
 | ------------------- | ----------------- | ----------------------- |
-| First minor of 2025 | `release/251.0.x` | `251.0.0`, `251.0.1`, … |
+| First minor of 2025 | `release/251.0.0` | `251.0.0` only. `251.0.1` should never exists |
 | Fourth minor of 2025 | `release/251.3.x` | `251.3.0`, `251.3.1`, … |
 
 
