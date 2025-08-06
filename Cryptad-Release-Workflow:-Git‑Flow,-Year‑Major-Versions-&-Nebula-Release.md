@@ -55,12 +55,12 @@ Every change is merged through a GitHub **Pull Request**. All PRs must:
 
 In the command snippets below, you will see placeholders such as `${yearMajor}`, `${currentMajor}`, `${currentMinor}`, `${patch}`, `${version}`, and `${newYearSuffix}`. These are **not** shell variables unless you explicitly set them. Their purposes are:
 
-- \``yearMajor`\` – three‑digit YYI major code for the next release (e.g., `251`).
-- \``currentMajor`\` – major component of the version currently on `main`.
-- \``currentMinor`\` – minor component on the branch you are patching or releasing.
-- \``patch`\` – patch component that you increment for a hotfix.
-- \``version`\` – full SemVer string (`<major>.<minor>.<patch>`).
-- \``newYearSuffix`\` – last two digits of the new calendar year (used when starting the first release after January 1st). Replace these placeholders manually—or by exporting them as environment variables—before running the commands.
+- `yearMajor` – three‑digit YYI major code for the next release (e.g., `251`).
+- `currentMajor` – major component of the version currently on `main`.
+- `currentMinor` – minor component on the branch you are patching or releasing.
+- `patch` – patch component that you increment for a hotfix.
+- `version` – full SemVer string (`<major>.<minor>.<patch>`).
+- `newYearSuffix` – last two digits of the new calendar year (used when starting the first release after January 1st). Replace these placeholders manually—or by exporting them as environment variables—before running the commands.
 
 #### 1. Feature Development
 
@@ -74,7 +74,7 @@ git add . && git commit -m "feat: awesome feature"
 git push -u origin feature/awesome‑feature
 ```
 
-1. Open a **PR to **`` titled `feat: awesome feature`.
+1. Open a **PR to** `develop` titled `feat: awesome feature`.
 2. Address review comments and wait for CI to turn green.
 3. Click **Squash & Merge**.
 4. Delete the branch via the GitHub UI (or `git branch -d` locally).
@@ -94,7 +94,7 @@ git add . && git commit -m "fix: guard against NPE in FooBar"
 git push -u origin bugfix/null‑pointer‑guard
 ```
 
-1. Open a **PR to **`` titled `fix: guard against NPE in FooBar`.
+1. Open a **PR to** `develop` titled `fix: guard against NPE in FooBar`.
 2. After merge, cherry‑pick to any open `release/*` branch if required.
 
 ---
@@ -107,7 +107,7 @@ git checkout -b release/${yearMajor}.0.0
 ./gradlew release   # Generates version & tag, updates gradle.properties
 ```
 
-1. Push the branch and open a **PR to **`` titled `release: ${yearMajor}.0.0`.
+1. Push the branch and open a **PR to** `main` titled `release: ${yearMajor}.0.0`.
 2. Review focuses on changelog, version string, and last‑minute fixes.
 3. **Merge the PR** (squash disabled; keep full history).
 4. After merge, create a **back‑merge PR** from `main` → `develop` to sync.
@@ -123,9 +123,9 @@ git checkout -b hotfix/${currentMajor}.${currentMinor}.$((patch+1))
 ./gradlew release
 ```
 
-1. Push branch and open a **PR to **`` titled `hotfix: ${version}`.
+1. Push branch and open a **PR to** `main` titled `hotfix: ${version}`.
 2. After approval & CI, merge the PR and tag is pushed automatically.
-3. Immediately open a **PR from **``** → **`` to propagate the hotfix.
+3. Immediately open a **PR from** `main` → `develop` to propagate the hotfix.
 
 ---
 
