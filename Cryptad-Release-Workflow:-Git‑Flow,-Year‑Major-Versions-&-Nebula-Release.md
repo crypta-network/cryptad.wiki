@@ -181,14 +181,3 @@ Hotfixes are for critical bugs in `main` and are branched directly from `main`.
     ```
     **[FIX]** Clarified that `main` must be merged into `develop`.
 7.  Delete the `hotfix` branch.
-
----
-
-## Best Practices
-
-- **Branch Protection**: Require reviews and passing CI before merges
-- **Prefix Rules**: Enforce naming patterns (`feature/*`, `hotfix/*`, etc.)
-- **CI on PRs Only**: All builds triggered via PRs; protect `main` and `develop`
-- **Manual Versioning**: Use `-Prelease.version=x.y.z` to override
-- **Clean Up**: Delete merged branches to reduce clutter
-
