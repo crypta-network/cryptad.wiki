@@ -256,16 +256,16 @@ fcpput -p reboot -r 1 -g "${UPDATE_USK%/jar/}/fullchangelog/${BUILD_N}" "${CHANG
 BASE_USK="${UPDATE_USK%/jar/}"
 
 # Seednodes file (if publishing seednodes update)
-fcpput -p reboot -r 1 -g "${BASE_USK}/seednodes-${BUILD_N}" /path/to/seednodes.fref
+fcpput -p reboot -r 1 -g "${BASE_USK}/seednodes/${BUILD_N}" /path/to/seednodes.fref
 
 # Non-Windows installer (if publishing installer update)
-fcpput -p reboot -r 1 -g "${BASE_USK}/installer-${BUILD_N}" /path/to/installer-nonwindows.jar
+fcpput -p reboot -r 1 -g "${BASE_USK}/installer/${BUILD_N}" /path/to/installer-nonwindows.jar
 
 # Windows installer (if publishing installer update)
-fcpput -p reboot -r 1 -g "${BASE_USK}/wininstaller-${BUILD_N}" /path/to/installer-windows.exe
+fcpput -p reboot -r 1 -g "${BASE_USK}/wininstaller/${BUILD_N}" /path/to/installer-windows.exe
 
 # IPv4 country DB (if publishing IP database update)
-fcpput -p reboot -r 1 -g "${BASE_USK}/iptocountryv4-${BUILD_N}" /path/to/iptocountryv4.dat
+fcpput -p reboot -r 1 -g "${BASE_USK}/iptocountryv4/${BUILD_N}" /path/to/iptocountryv4.dat
 ```
 
 ### 6) Staging Verification
@@ -299,8 +299,10 @@ export REVOKE_SSK="<PROD_REVOKE_URI>"
 
 ```sh
 # Revoke updater (disables auto-update on nodes):
-printf '%s\n' 'Emergency: disable this updater channel. Details: ...' > revoke.txt
-fcpput -p reboot -r 1 -g "${REVOKE_SSK}" revoke.txt
+fcpput -p reboot -r 1 -g "${REVOKE_SSK}" -
+# Input revoke message directly in the terminal, such as 
+# Emergency: disable this updater channel. Details: ...
+# And press Ctrl+D to continue
 
 # Hotfix: bump BUILD_N in build.gradle.kts, rebuild, publish jar/BUILD_N+1 and changelogs.
 # Emergency builds should still follow the complete dependency validation process.
