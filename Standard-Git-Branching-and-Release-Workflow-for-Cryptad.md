@@ -166,6 +166,7 @@ Any last-minute fixes or documentation updates for the release happen here.
 6. **Update `develop` for next version**: Increment the build number in `build.gradle.kts` on the `develop` branch to
    prepare for the next release.
 7. **Delete the release branch** via the GitHub UI or locally.
+8. Follow [[Cryptad Release Workflow and Runbook]].
 
 ---
 
