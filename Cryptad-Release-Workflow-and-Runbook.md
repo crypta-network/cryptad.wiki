@@ -235,7 +235,7 @@ Rebuild `cryptad.jar` if you modified `dependencies.properties`:
 ```sh
 # Insert the main jar at edition BUILD_N under /jar/
 # Use priority 1 (-r 1) and global queue (-g) for reliability
-fcpput -r 1 -g "${UPDATE_USK}${BUILD_N}" build/libs/cryptad.jar
+fcpput -p reboot -r 1 -g "${UPDATE_USK}${BUILD_N}" build/libs/cryptad.jar
 
 # Verify the JAR contains dependencies.properties at root:
 unzip -l build/libs/cryptad.jar | grep "dependencies.properties"
@@ -245,8 +245,8 @@ unzip -l build/libs/cryptad.jar | grep "dependencies.properties"
 
 ```sh
 # Remove /jar/ suffix and add changelog paths
-fcpput -r 1 -g "${UPDATE_USK%/jar/}/changelog/${BUILD_N}" "${CHANGELOG_SHORT}"
-fcpput -r 1 -g "${UPDATE_USK%/jar/}/fullchangelog/${BUILD_N}" "${CHANGELOG_LONG}"
+fcpput -p reboot -r 1 -g "${UPDATE_USK%/jar/}/changelog/${BUILD_N}" "${CHANGELOG_SHORT}"
+fcpput -p reboot -r 1 -g "${UPDATE_USK%/jar/}/fullchangelog/${BUILD_N}" "${CHANGELOG_LONG}"
 ```
 
 ### 5) Publish Optional Extras (if used)
@@ -256,16 +256,16 @@ fcpput -r 1 -g "${UPDATE_USK%/jar/}/fullchangelog/${BUILD_N}" "${CHANGELOG_LONG}
 BASE_USK="${UPDATE_USK%/jar/}"
 
 # Seednodes file (if publishing seednodes update)
-fcpput -r 1 -g "${BASE_USK}/seednodes-${BUILD_N}" /path/to/seednodes.fref
+fcpput -p reboot -r 1 -g "${BASE_USK}/seednodes-${BUILD_N}" /path/to/seednodes.fref
 
 # Non-Windows installer (if publishing installer update)
-fcpput -r 1 -g "${BASE_USK}/installer-${BUILD_N}" /path/to/installer-nonwindows.jar
+fcpput -p reboot -r 1 -g "${BASE_USK}/installer-${BUILD_N}" /path/to/installer-nonwindows.jar
 
 # Windows installer (if publishing installer update)
-fcpput -r 1 -g "${BASE_USK}/wininstaller-${BUILD_N}" /path/to/installer-windows.exe
+fcpput -p reboot -r 1 -g "${BASE_USK}/wininstaller-${BUILD_N}" /path/to/installer-windows.exe
 
 # IPv4 country DB (if publishing IP database update)
-fcpput -r 1 -g "${BASE_USK}/iptocountryv4-${BUILD_N}" /path/to/iptocountryv4.dat
+fcpput -p reboot -r 1 -g "${BASE_USK}/iptocountryv4-${BUILD_N}" /path/to/iptocountryv4.dat
 ```
 
 ### 6) Staging Verification
@@ -300,7 +300,7 @@ export REVOKE_SSK="<PROD_REVOKE_URI>"
 ```sh
 # Revoke updater (disables auto-update on nodes):
 printf '%s\n' 'Emergency: disable this updater channel. Details: ...' > revoke.txt
-fcpput -r 1 -g "${REVOKE_SSK}" revoke.txt
+fcpput -p reboot -r 1 -g "${REVOKE_SSK}" revoke.txt
 
 # Hotfix: bump BUILD_N in build.gradle.kts, rebuild, publish jar/BUILD_N+1 and changelogs.
 # Emergency builds should still follow the complete dependency validation process.
