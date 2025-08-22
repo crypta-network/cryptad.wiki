@@ -143,10 +143,10 @@ Any last-minute fixes or documentation updates for the release happen here.
 
 ##### 3.3. Finalizing a Release (Tagging and Merging)
 
-1. **Update the build number in `build.gradle.kts`**:
+1. **Confirm the build number in `build.gradle.kts`**:
    ```bash
    # On branch release/2
-   # Edit build.gradle.kts to set the build number to 2
+   # Confirm that build.gradle.kts has set the build number to 2. If not, update it and then
    git add build.gradle.kts
    git commit -m "chore: set build number to 2"
    ```
